@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Winamp Web Browser Application</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+    <header class="app-header">
+        <h1>Winamp Web Browser Application</h1>
+        <p class="tagline">A tiny web UI for exploring audio nostalgia.</p>
+    </header>
+
+    <main class="content">
+        <section class="player">
+            <h2>Now Playing</h2>
+            <div class="track-card">
+                <div class="track-info">
+                    <div class="track-title">No track loaded</div>
+                    <div class="track-artist">Press Play to start</div>
+                </div>
+                <audio id="audioPlayer" src=""></audio>
+            </div>
+        </section>
+
+        <section class="library">
+            <h2>Library</h2>
+            <div class="library-actions">
+                <label class="button secondary-button" for="folderInput">Choose folder</label>
+                <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+                <span class="hint">Select a folder containing audio files (MP3/OGG/WAV).</span>
+            </div>
+            <ul class="track-list" id="trackList">
+                <!-- Library items are populated from script.js -->
+            </ul>
+        </section>
+    </main>
+
+    <div class="player-controls" id="playerControls">
+        <button class="control-button" id="prevButton">⏮</button>
+        <button class="control-button" id="playPauseButton" aria-label="Play">▶</button>
+        <button class="control-button" id="nextButton">⏭</button>
+
+        <div class="progress-wrapper">
+            <span class="time" id="currentTime">0:00</span>
+            <input type="range" id="progress" min="0" max="100" value="0">
+            <span class="time" id="duration">0:00</span>
+        </div>
+
+        <div class="volume-wrapper">
+            <label for="volume">🔊</label>
+            <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
+        </div>
+    </div>
+
+    <footer class="app-footer">
+        <small>Built by Mirela-Estera Stoica</small>
+    </footer>
+    <script src="script.js"></script>
+</body>
+
+</html>
