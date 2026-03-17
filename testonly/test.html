@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<body>
+    <button id="playPauseButton">Play Audio</button>
+    <audio id="audioPlayer"
+        src="https://media.geeksforgeeks.org/wp-content/uploads/20240912183739/chatbot-response.mp3"></audio>
+    <script>
+        const audioPlayer = document.getElementById('audioPlayer');
+        const playPauseButton = document.getElementById('playPauseButton');
+
+        playPauseButton.addEventListener('click', () => {
+            if (audioPlayer.paused) {
+                audioPlayer.play();
+                playPauseButton.textContent = 'Pause Audio';
+            } else {
+                audioPlayer.pause();
+                playPauseButton.textContent = 'Play Audio';
+            }
+        });
+    </script>
+</body>
+
+</html>
