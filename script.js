@@ -140,7 +140,7 @@ function loadFolder(files) {
         const title = file.name.replace(/\.[^/.]+$/, '');
         return {
             title,
-            artist: 'Local file',
+            // artist: 'Local file',
             url,
         };
     });

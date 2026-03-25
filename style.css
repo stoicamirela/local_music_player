@@ -48,7 +48,7 @@ h1 {
     background: rgba(255, 255, 255, 0.05);
     border: 1px solid rgba(255, 255, 255, 0.12);
     border-radius: 16px;
-    padding: 20px;
+    padding: 50px;
     backdrop-filter: blur(10px);
 }
 
@@ -161,8 +161,9 @@ body {
 .track-list li {
     cursor: pointer;
     transition: background 150ms ease, opacity 150ms ease;
-    padding: 6px 10px;
+    padding: 0px 10px;
     border-radius: 10px;
+    font-size: smaller;
 }
 
 .track-list li:hover {
