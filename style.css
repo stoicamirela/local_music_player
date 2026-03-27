@@ -1,4 +1,4 @@
-/* Global styles */
+/* Global styles: set box-sizing and page background */
 * {
     box-sizing: border-box;
 }
@@ -14,7 +14,7 @@ body {
     gap: 24px;
 }
 
-/* Header */
+/* Header section styling */
 .app-header {
     padding: 24px 20px 20px;
     text-align: center;
@@ -35,7 +35,7 @@ h1 {
     opacity: 0.8;
 }
 
-/* Main layout */
+/* Main content area and card layout */
 .content {
     width: min(960px, 92vw);
     margin: 0 auto;
@@ -59,6 +59,7 @@ h1 {
     letter-spacing: 0.01em;
 }
 
+/* Track card layout: song info and action buttons */
 .track-card {
     display: flex;
     align-items: center;
@@ -85,6 +86,7 @@ h1 {
     font-size: 0.9rem;
 }
 
+/* Primary button style for main actions */
 .primary-button {
     padding: 10px 18px;
     border-radius: 999px;
@@ -101,6 +103,7 @@ h1 {
     box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
 }
 
+/* Secondary button style for less important actions */
 .secondary-button {
     padding: 10px 18px;
     border-radius: 999px;
@@ -117,6 +120,7 @@ h1 {
     background: rgb(1, 107, 15);
 }
 
+/* Layout for library action buttons and hints */
 .library-actions {
     display: flex;
     align-items: center;
@@ -130,6 +134,7 @@ h1 {
     font-size: 0.9rem;
 }
 
+/* Track list and individual track items */
 .track-list {
     padding-left: 18px;
     margin: 12px 0 0;
@@ -146,6 +151,7 @@ h1 {
     cursor: default;
 }
 
+/* Footer text styling */
 .app-footer {
     text-align: center;
     padding: 14px 10px;
@@ -153,11 +159,12 @@ h1 {
     opacity: 0.75;
 }
 
-/* Global adjustments for bottom controls */
+/* Reserve space at the bottom so fixed controls do not cover content */
 body {
     padding-bottom: 150px; /* leave room for fixed controls */
 }
 
+/* Interactable track list item styling */
 .track-list li {
     cursor: pointer;
     transition: background 150ms ease, opacity 150ms ease;
@@ -176,6 +183,7 @@ body {
     opacity: 1;
 }
 
+/* Fixed bottom player controls styling */
 .player-controls {
     position: fixed;
     bottom: 0;
@@ -193,6 +201,7 @@ body {
     z-index: 10;
 }
 
+/* Circular control button appearance */
 .control-button {
     border: none;
     border-radius: 50%;
@@ -221,6 +230,7 @@ body {
     transform: none;
 }
 
+/* Playback progress bar section */
 .progress-wrapper {
     display: flex;
     align-items: center;
@@ -253,6 +263,7 @@ body {
     cursor: pointer;
 }
 
+/* Volume control slider styling */
 .volume-wrapper {
     display: flex;
     align-items: center;
