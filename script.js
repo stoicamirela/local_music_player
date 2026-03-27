@@ -1,3 +1,4 @@
+// Core DOM references for the audio player and controls.
 const audioPlayer = document.getElementById('audioPlayer');
 const playPauseButton = document.getElementById('playPauseButton');
 const prevButton = document.getElementById('prevButton');
@@ -11,18 +12,23 @@ const durationEl = document.getElementById('duration');
 const volumeEl = document.getElementById('volume');
 const folderInput = document.getElementById('folderInput');
 
+// Allowed local audio file extensions.
 const allowedExtensions = ['mp3', 'wav', 'ogg', 'm4a'];
+
+// Player state.
 let tracks = [];
 let currentIndex = 0;
 let isSeeking = false;
 let objectUrls = [];
 
+// Convert seconds to a MM:SS string for display.
 function formatTime(seconds) {
     const minutes = Math.floor(seconds / 60);
     const secs = Math.floor(seconds % 60).toString().padStart(2, '0');
     return `${minutes}:${secs}`;
 }
 
+// Highlight the currently selected track in the playlist.
 function updateActiveTrack() {
     const items = trackListEl.querySelectorAll('li');
     items.forEach((item, idx) => {
@@ -30,6 +36,7 @@ function updateActiveTrack() {
     });
 }
 
+// Enable or disable controls depending on whether tracks exist.
 function updateControlsState() {
     const disabled = tracks.length === 0;
     playPauseButton.disabled = disabled;
@@ -37,6 +44,7 @@ function updateControlsState() {
     nextButton.disabled = disabled;
 }
 
+// Load a track by index and update the UI accordingly.
 function loadTrack(index) {
     if (tracks.length === 0) return;
 
@@ -45,8 +53,9 @@ function loadTrack(index) {
 
     audioPlayer.src = track.url;
     trackTitleEl.textContent = track.title;
-    trackArtistEl.textContent = track.artist;
+    trackArtistEl.textContent = track.artist || '';
 
+    // Reset the progress display when loading a new track.
     playPauseButton.textContent = '▶';
     playPauseButton.setAttribute('aria-label', 'Play');
     progressEl.value = 0;
@@ -56,6 +65,7 @@ function loadTrack(index) {
     updateActiveTrack();
 }
 
+// Toggle playback state between play and pause.
 function playPause() {
     if (!tracks.length) return;
 
@@ -70,15 +80,18 @@ function playPause() {
     }
 }
 
+// Set the audio volume from the volume slider.
 function setVolume(value) {
     audioPlayer.volume = value;
 }
 
+// Seek the audio to the given percent position.
 function setPosition(percent) {
     if (!audioPlayer.duration || isNaN(audioPlayer.duration)) return;
     audioPlayer.currentTime = (percent / 100) * audioPlayer.duration;
 }
 
+// Advance to the next track and resume playback.
 function nextTrack() {
     loadTrack(currentIndex + 1);
     audioPlayer.play();
@@ -86,6 +99,7 @@ function nextTrack() {
     playPauseButton.setAttribute('aria-label', 'Pause');
 }
 
+// Go back to the previous track and resume playback.
 function prevTrack() {
     loadTrack(currentIndex - 1);
     audioPlayer.play();
@@ -93,6 +107,7 @@ function prevTrack() {
     playPauseButton.setAttribute('aria-label', 'Pause');
 }
 
+// Build or refresh the displayed playlist.
 function buildLibrary() {
     trackListEl.innerHTML = '';
 
@@ -106,7 +121,7 @@ function buildLibrary() {
 
     tracks.forEach((track, index) => {
         const li = document.createElement('li');
-        li.textContent = `${track.title} — ${track.artist}`;
+        li.textContent = `${track.title} — ${track.artist || 'Unknown artist'}`;
         li.addEventListener('click', () => {
             loadTrack(index);
             audioPlayer.play();
@@ -118,17 +133,20 @@ function buildLibrary() {
     updateActiveTrack();
 }
 
+// Check whether a selected file is a supported audio file.
 function isAudioFile(file) {
     const extMatch = file.name.match(/\.([^.]+)$/);
     if (!extMatch) return false;
     return allowedExtensions.includes(extMatch[1].toLowerCase());
 }
 
+// Revoke any previously created object URLs to free memory.
 function clearObjectUrls() {
     objectUrls.forEach((url) => URL.revokeObjectURL(url));
     objectUrls = [];
 }
 
+// Load audio files from the selected folder input.
 function loadFolder(files) {
     clearObjectUrls();
 
@@ -140,7 +158,6 @@ function loadFolder(files) {
         const title = file.name.replace(/\.[^/.]+$/, '');
         return {
             title,
-            // artist: 'Local file',
             url,
         };
     });
@@ -151,6 +168,7 @@ function loadFolder(files) {
     loadTrack(0);
 }
 
+// Wire up the button clicks and input events.
 playPauseButton.addEventListener('click', playPause);
 prevButton.addEventListener('click', prevTrack);
 nextButton.addEventListener('click', nextTrack);
@@ -191,7 +209,7 @@ volumeEl.addEventListener('input', () => {
     setVolume(Number(volumeEl.value));
 });
 
-// Init
+// Initial setup when the page loads.
 buildLibrary();
 updateControlsState();
 setVolume(Number(volumeEl.value));
