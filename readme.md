@@ -1,0 +1,2 @@
+This is a simple project for importing local folder which contains mp3 files. For using just clone or download zip file -> extract it, and then double click on index.html, it will automatically open de page. More features to come - 25.04.2026
+![alt text](image.png)
