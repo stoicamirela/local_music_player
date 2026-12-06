@@ -5,61 +5,161 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Winamp Web Browser Application</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=VT323&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
-    <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,100..700;1,100..700&display=swap" rel="stylesheet">
 </head>
 
 <body>
-    <header class="app-header">
-        <h1>Winamp Web Browser Application</h1>
-        <p class="tagline">A tiny web UI for exploring audio nostalgia.</p>
-    </header>
+    <div class="app">
+        <header class="masthead">
+            <h1>Winamp Web Browser Application</h1>
+            <p class="tagline">A tiny web UI for exploring audio nostalgia.</p>
+        </header>
 
-    <main class="content">
-        <section class="player">
-            <h2>Now Playing</h2>
-            <div class="track-card">
-                <div class="track-info">
-                    <div class="track-title">No track loaded</div>
-                    <div class="track-artist">Press Play to start</div>
+        <main>
+            <!-- The player "deck": display, seek bar and transport controls -->
+            <section class="deck" aria-label="Player">
+                <div class="lcd">
+                    <div class="lcd-row">
+                        <span class="lcd-status" id="status">stopped</span>
+                        <span class="lcd-time" id="currentTime">0:00</span>
+                    </div>
+                    <div class="lcd-title" id="titleWrap"><span class="track-title" id="trackTitle">No track loaded</span></div>
+                    <div class="track-artist" id="trackArtist">Choose a folder to start</div>
+                    <canvas id="spectrum" aria-hidden="true"></canvas>
                 </div>
-                <audio id="audioPlayer" src=""></audio>
-            </div>
-        </section>
 
-        <section class="library">
-            <h2>Library</h2>
-            <div class="library-actions">
-                <label class="button secondary-button" for="folderInput">Choose folder</label>
-                <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
-                <span class="hint">Select a folder containing audio files (MP3/OGG/WAV).</span>
-            </div>
-            <ol class="track-list" id="trackList">
-                <!-- Library items are populated from script.js -->
-            </ol>
-        </section>
-    </main>
+                <div class="seek">
+                    <input type="range" id="progress" min="0" max="100" step="0.1" value="0" aria-label="Seek">
+                    <span class="time" id="duration">0:00</span>
+                </div>
 
-    <div class="player-controls" id="playerControls">
-        <button class="control-button" id="prevButton">⏮</button>
-        <button class="control-button" id="playPauseButton" aria-label="Play">▶</button>
-        <button class="control-button" id="nextButton">⏭</button>
+                <div class="transport">
+                    <div class="buttons">
+                        <button class="icon-button toggle" id="shuffleButton" aria-label="Shuffle" aria-pressed="false" title="Shuffle">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
+                        </button>
+                        <button class="icon-button" id="prevButton" aria-label="Previous track" title="Previous">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="5" y="5" width="3" height="14" rx="1"/><polygon points="20 5 20 19 9 12"/></svg>
+                        </button>
+                        <button class="play-button" id="playPauseButton" aria-label="Play" data-state="paused" title="Play / pause (space)">
+                            <svg class="i-play" viewBox="0 0 24 24" fill="currentColor"><polygon points="7 4 20 12 7 20"/></svg>
+                            <svg class="i-pause" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+                        </button>
+                        <button class="icon-button" id="nextButton" aria-label="Next track" title="Next">
+                            <svg viewBox="0 0 24 24" fill="currentColor"><rect x="16" y="5" width="3" height="14" rx="1"/><polygon points="4 5 4 19 15 12"/></svg>
+                        </button>
+                        <button class="icon-button toggle" id="repeatButton" aria-label="Repeat: off" data-mode="off" title="Repeat">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="17 1 21 5 17 9"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><polyline points="7 23 3 19 7 15"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                            <span class="badge">1</span>
+                        </button>
+                    </div>
 
-        <div class="progress-wrapper">
-            <span class="time" id="currentTime">0:00</span>
-            <input type="range" id="progress" min="0" max="100" value="0">
-            <span class="time" id="duration">0:00</span>
-        </div>
+                    <div class="volume">
+                        <button class="icon-button small" id="muteButton" aria-label="Mute" title="Mute">
+                            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor"/><g class="waves"><path d="M15.5 8.5a5 5 0 0 1 0 7"/><path d="M19 5a10 10 0 0 1 0 14"/></g><line class="slash" x1="16" y1="9" x2="22" y2="15"/><line class="slash" x1="22" y1="9" x2="16" y2="15"/></svg>
+                        </button>
+                        <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5" aria-label="Volume">
+                    </div>
+                </div>
+                <audio id="audioPlayer"></audio>
+            </section>
 
-        <div class="volume-wrapper">
-            <label for="volume">🔊</label>
-            <input type="range" id="volume" min="0" max="1" step="0.01" value="0.5">
-        </div>
+            <!-- Sound shaping: equalizer, reverb and playback speed -->
+            <details class="fx" id="fxPanel">
+                <summary>Sound &amp; speed</summary>
+                <div class="fx-body">
+                    <div class="fx-group fx-wide">
+                        <div class="fx-head">
+                            <h3>Equalizer</h3>
+                            <select id="eqPreset" aria-label="Equalizer preset">
+                                <option value="flat">Flat</option>
+                                <option value="bass">Bass boost</option>
+                                <option value="treble">Treble boost</option>
+                                <option value="vocal">Vocal</option>
+                                <option value="rock">Rock</option>
+                                <option value="electronic">Electronic</option>
+                                <option value="loudness">Loudness</option>
+                                <option value="custom" hidden>Custom</option>
+                            </select>
+                        </div>
+                        <div class="eq" id="eqBands"><!-- bands are built in script.js --></div>
+                    </div>
+
+                    <div class="fx-group">
+                        <div class="fx-head">
+                            <h3>Reverb</h3>
+                            <select id="reverbPreset" aria-label="Reverb preset">
+                                <option value="off">Off</option>
+                                <option value="room">Room</option>
+                                <option value="hall">Hall</option>
+                                <option value="cathedral">Cathedral</option>
+                                <option value="custom" hidden>Custom</option>
+                            </select>
+                        </div>
+                        <label class="slider-row">
+                            <span>Size</span>
+                            <input type="range" id="reverbSize" min="0.3" max="6" step="0.1" value="2">
+                            <output id="reverbSizeOut">2.0 s</output>
+                        </label>
+                        <label class="slider-row">
+                            <span>Mix</span>
+                            <input type="range" id="reverbMix" min="0" max="100" step="1" value="0">
+                            <output id="reverbMixOut">0%</output>
+                        </label>
+                    </div>
+
+                    <div class="fx-group">
+                        <div class="fx-head">
+                            <h3>Speed</h3>
+                            <button type="button" class="text-button" id="speedReset">Reset</button>
+                        </div>
+                        <label class="slider-row">
+                            <span>Rate</span>
+                            <input type="range" id="speed" min="0.5" max="2" step="0.05" value="1">
+                            <output id="speedOut">1.00x</output>
+                        </label>
+                        <div class="speed-presets" id="speedPresets">
+                            <button type="button" data-speed="0.75">0.75x</button>
+                            <button type="button" data-speed="1">1x</button>
+                            <button type="button" data-speed="1.25">1.25x</button>
+                            <button type="button" data-speed="1.5">1.5x</button>
+                            <button type="button" data-speed="2">2x</button>
+                        </div>
+                        <label class="check">
+                            <input type="checkbox" id="keepPitch" checked>
+                            <span>Keep pitch when changing speed</span>
+                        </label>
+                        <p class="fx-note" id="pitchNote"></p>
+                    </div>
+
+                    <div class="fx-footer">
+                        <button type="button" class="text-button" id="fxResetAll">Reset all sound settings</button>
+                    </div>
+                </div>
+            </details>
+
+            <!-- Library: choose a folder, filter and pick tracks -->
+            <section class="library" aria-label="Library">
+                <div class="library-head">
+                    <h2>Library <span class="count" id="trackCount"></span></h2>
+                    <label class="folder-button" for="folderInput">Choose folder</label>
+                    <input type="file" id="folderInput" webkitdirectory directory multiple hidden>
+                </div>
+                <p class="hint">Reads MP3, OGG, WAV, M4A, FLAC, OPUS and AAC files. Everything stays on your device.</p>
+                <input type="search" id="searchInput" class="search" placeholder="Filter tracks" aria-label="Filter tracks" autocomplete="off">
+                <ol class="track-list" id="trackList">
+                    <!-- Library items are populated from script.js -->
+                </ol>
+            </section>
+        </main>
+
+        <footer class="app-footer">
+            <small>Built by Mirela-Estera Stoica, a programmer devoted to safe internet surfing, without the bloat of modern web applications.</small>
+        </footer>
     </div>
-
-    <footer class="app-footer">
-        <small>Built by Mirela-Estera Stoica, a programmer devoted to safe internet surfing, without the bloat of modern web applications.</small>
-    </footer>
     <script src="script.js"></script>
 </body>
 
